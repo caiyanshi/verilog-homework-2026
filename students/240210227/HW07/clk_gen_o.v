@@ -1,53 +1,34 @@
 `timescale 1ns/1ps
-// 时钟生成模块：输出周期 20ns 的方波
-module clk_gen_o(clk);
-	output clk;
-	reg clk;
 
-	initial
+// clk_gen_o：可编程分频器（HW04 订正版 —— 由延时写法改为可综合的计数分频）
+// zq  ：输出时钟周期，单位是输入时钟 clk 的个数
+// zkb ：占空比 0~100，单位是 %
+// rst ：高电平复位，计数器清零、输出低
+module clk_gen_o(clk_out, zkb, zq, clk, rst);
+
+	input  [7:0]  zkb;
+	input  [31:0] zq;
+	input         clk;
+	input         rst;
+	output        clk_out;
+
+	reg  [31:0] cnt = 32'd0;
+	wire [31:0] hi_cnt;
+
+	// 一个周期里高电平占多少个输入时钟
+	assign hi_cnt = zq * zkb / 100;
+
+	always @(posedge clk or posedge rst)
 	begin
-		clk = 1'b0;
-		forever #10 clk = ~clk;
-	end
-endmodule
-
-// 双 LED 闪烁模块：两个计数器分别对时钟分频
-// led_fast 每 5 个时钟翻转一次，led_slow 每 50 个时钟翻转一次
-module led_blink(clk, led_fast, led_slow);
-	input clk;
-	output led_fast, led_slow;
-	reg led_fast, led_slow;
-
-	reg [3:0] cnt_fast;
-	reg [5:0] cnt_slow;
-
-	initial
-	begin
-		cnt_fast = 4'd0;
-		cnt_slow = 6'd0;
-		led_fast = 1'b0;
-		led_slow = 1'b0;
-	end
-
-	always @(posedge clk)
-	begin
-		if (cnt_fast == 4'd4)
-		begin
-			cnt_fast <= 4'd0;
-			led_fast <= ~led_fast;
-		end
+		if(rst)
+			cnt <= 32'd0;
+		else if(cnt >= zq - 1)
+			cnt <= 32'd0;
 		else
-			cnt_fast <= cnt_fast + 1'b1;
+			cnt <= cnt + 1'b1;
 	end
 
-	always @(posedge clk)
-	begin
-		if (cnt_slow == 6'd49)
-		begin
-			cnt_slow <= 6'd0;
-			led_slow <= ~led_slow;
-		end
-		else
-			cnt_slow <= cnt_slow + 1'b1;
-	end
+	// 计数值小于高电平个数时输出高，得到所需占空比
+	assign clk_out = (cnt < hi_cnt);
+
 endmodule
