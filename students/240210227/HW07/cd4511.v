@@ -3,9 +3,7 @@ module cd4511(A, B, C, D, a, b, c, d, e, f, g);
 	input A, B, C, D;
 	output a, b, c, d, e, f, g;
 	reg a, b, c, d, e, f, g;
-
 	always @(A or B or C or D)
-	begin
 		case ({D, C, B, A})
 			4'd0: {a, b, c, d, e, f, g} = 7'b1111110;
 			4'd1: {a, b, c, d, e, f, g} = 7'b0110000;
@@ -19,5 +17,4 @@ module cd4511(A, B, C, D, a, b, c, d, e, f, g);
 			4'd9: {a, b, c, d, e, f, g} = 7'b1111011;
 			default: {a, b, c, d, e, f, g} = 7'b0000000;
 		endcase
-	end
 endmodule
